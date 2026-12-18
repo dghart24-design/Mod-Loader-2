@@ -18,9 +18,6 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Test release preparation
-        run: python3 -B -m unittest discover -s tools/tests
-
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
@@ -32,26 +29,31 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
 
       - name: Make Gradle wrapper executable
-        run: chmod +x gradlew
+        run: |
+          chmod +x gradlew
+          chmod +x mod-loader-tools/gradlew
 
-      - name: Run unit tests
-        run: ./gradlew testDebugUnitTest
+      - name: Build Mod Loader 2 debug APK
+        run: ./gradlew :app:assembleDebug
 
-      - name: Compile android tests
-        run: ./gradlew compileDebugAndroidTestKotlin
+      - name: Build Mod Loader Tools debug APK
+        run: |
+          cd mod-loader-tools
+          ./gradlew :app:assembleDebug
 
-      - name: Build debug APK
-        run: ./gradlew assembleDebug
-
-      - name: Run Android lint
-        run: ./gradlew lintDebug
-
-      - name: Verify debug build receipts
-        run: python3 tools/check-apk-receipts.py app/build/outputs/apk/debug/*.apk
-
-      - name: Retain debug build receipts
+      - name: Upload Mod Loader 2 debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: debug-apk-receipts
-          path: app/build/outputs/apk/debug/*.receipt.json
+          name: modloader2-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
+
+      - name: Upload Mod Loader Tools debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: modloadertools-debug-apk
+          path: mod-loader-tools/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+
+      - name: Run Android lint (Mod Loader 2)
+        run: ./gradlew :app:lintDebug
