@@ -2,6 +2,7 @@
 <resources>
     <string name="xt_subtitle">Nemesis · motor de comportamiento</string>
     <string name="xt_action_run">Ejecutar Nemesis</string>
+    <string name="xt_action_unpack_refresh">Descomprimir y actualizar</string>
     <string name="xt_action_desktop">Escritorio</string>
     <string name="xt_action_logs">Ver registro</string>
     <string name="xt_source_ml2">Definida por MOD Loader 2</string>
@@ -25,7 +26,7 @@
     <string name="xt_row_source">Origen</string>
     <string name="xt_row_game_folder">Carpeta del juego</string>
     <string name="xt_not_found">No encontrada</string>
-    <string name="xt_game_folder_support">MOD Loader 2 proporciona esta carpeta. Cambia de juego allí y vuelve a abrir X-Tools.</string>
+    <string name="xt_game_folder_support">MOD Loader 2 proporciona esta carpeta. Si la cambias allí, toca «Descomprimir y actualizar».</string>
     <string name="xt_section_tool">Herramienta</string>
     <string name="xt_row_folder">Carpeta</string>
     <string name="xt_row_writes_to">Escribe en</string>
