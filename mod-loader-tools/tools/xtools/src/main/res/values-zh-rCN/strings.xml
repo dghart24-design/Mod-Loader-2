@@ -2,6 +2,7 @@
 <resources>
     <string name="xt_subtitle">Nemesis · 行为引擎</string>
     <string name="xt_action_run">运行 Nemesis</string>
+    <string name="xt_action_unpack_refresh">解压并刷新</string>
     <string name="xt_action_desktop">桌面</string>
     <string name="xt_action_logs">查看日志</string>
     <string name="xt_source_ml2">由 MOD Loader 2 设定</string>
@@ -25,7 +26,7 @@
     <string name="xt_row_source">来源</string>
     <string name="xt_row_game_folder">游戏文件夹</string>
     <string name="xt_not_found">未找到</string>
-    <string name="xt_game_folder_support">此文件夹由 MOD Loader 2 提供。请在那里切换游戏，然后重新打开 X-Tools。</string>
+    <string name="xt_game_folder_support">此文件夹由 MOD Loader 2 提供。在那里更改后，请点按“解压并刷新”。</string>
     <string name="xt_section_tool">工具</string>
     <string name="xt_row_folder">文件夹</string>
     <string name="xt_row_writes_to">写入到</string>
