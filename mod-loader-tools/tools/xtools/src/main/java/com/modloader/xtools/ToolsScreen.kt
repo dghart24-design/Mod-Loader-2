@@ -139,10 +139,10 @@ fun ToolsScreen(
                 EngineInstaller.installRootfs(activity) { percent ->
                     installPercent = percent
                 }
-                installPercent = null
                 say("Engine files installed")
             }
             finally {
+                installPercent = null
                 activity.window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
             }
         }
@@ -181,6 +181,23 @@ fun ToolsScreen(
             }
             finally {
                 busy = false
+            }
+        }
+    }
+
+    /** Unpacks the engine without launching anything, then looks for the files again. */
+    fun unpackAndRefresh() {
+        scope.launch {
+            busy = true
+            try {
+                if (ensureEngine() == null) say("Could not create the engine container")
+            }
+            catch (t: Throwable) {
+                say("Could not unpack the engine: ${t.message}")
+            }
+            finally {
+                busy = false
+                detect()
             }
         }
     }
@@ -317,20 +334,20 @@ fun ToolsScreen(
     }
 
     val statusTitle = when {
-        !engineReady -> stringResource(R.string.xt_status_engine_missing)
         nemesis == null -> stringResource(R.string.xt_status_nemesis_missing)
         gameRoot == null -> stringResource(R.string.xt_status_game_missing)
+        !engineReady -> stringResource(R.string.xt_status_engine_missing)
         else -> stringResource(R.string.xt_status_ready)
     }
 
     val statusBody = when {
-        !engineReady -> stringResource(R.string.xt_status_engine_missing_body)
         nemesis == null -> stringResource(
             R.string.xt_status_nemesis_missing_body,
             ToolLocator.NEMESIS_EXE,
             "${modLoaderDir.absolutePath}/profiles"
         )
         gameRoot == null -> stringResource(R.string.xt_status_game_missing_body)
+        !engineReady -> stringResource(R.string.xt_status_engine_missing_body)
         else -> stringResource(R.string.xt_status_ready_body)
     }
 
@@ -412,6 +429,12 @@ fun ToolsScreen(
                 text = statusBody,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            SuiteSecondaryButton(
+                text = stringResource(R.string.xt_action_unpack_refresh),
+                onClick = { unpackAndRefresh() },
+                modifier = Modifier.fillMaxWidth(),
+                enabled = !busy
             )
         }
 

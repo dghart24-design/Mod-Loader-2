@@ -31,11 +31,12 @@ object ModRoots {
 
     /**
      * The game folder MOD Loader 2 deploys to, or the folder set in the
-     * advanced settings. Detection reads MOD Loader 2's own profile state, so
-     * it follows the profile the user has active instead of guessing paths.
+     * advanced settings. Detection reads the current-game manifest first, which
+     * MOD Loader 2 publishes wherever its data folder is, then its profile state.
      */
     fun gameRoot(context: Context): File? {
         AppSettings.gameRoot(context)?.let { return it }
+        publishedGameRoot()?.let { return it }
 
         val stateDir = File(modLoader(context), "state")
         val profiles = readProfiles(stateDir) ?: return null
@@ -62,6 +63,17 @@ object ModRoots {
         }
         return null
     }
+
+    /** Game folder from `.modloader2/current-game.json`, if it names Skyrim LE. */
+    private fun publishedGameRoot(): File? = runCatching {
+        val json = JSONObject(File(shared, ".modloader2/current-game.json").readText())
+        if (json.optInt("schemaVersion") != 1 ||
+            json.optString("loaderPackage") != "com.modloader" ||
+            json.optString("gameId") != "skyrim_le"
+        ) return null
+        val path = json.optString("gameRootPath")
+        if (path.isEmpty()) null else File(path).takeIf { it.isDirectory }
+    }.getOrNull()
 
     private fun readActiveProfileId(stateDir: File): String? {
         val file = File(stateDir, "app_setup.json")

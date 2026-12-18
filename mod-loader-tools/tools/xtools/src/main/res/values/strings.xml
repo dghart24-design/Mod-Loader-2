@@ -373,6 +373,7 @@
     <!-- X-Tools tab -->
     <string name="xt_subtitle">Nemesis · behaviour engine</string>
     <string name="xt_action_run">Run Nemesis</string>
+    <string name="xt_action_unpack_refresh">Unpack and refresh</string>
     <string name="xt_action_desktop">Desktop</string>
     <string name="xt_action_logs">View logs</string>
     <string name="xt_source_ml2">Set by MOD Loader 2</string>
@@ -396,7 +397,7 @@
     <string name="xt_row_source">Source</string>
     <string name="xt_row_game_folder">Game folder</string>
     <string name="xt_not_found">Not found</string>
-    <string name="xt_game_folder_support">MOD Loader 2 supplies this folder. Switch games there, then reopen X-Tools.</string>
+    <string name="xt_game_folder_support">MOD Loader 2 supplies this folder. After changing it there, tap Unpack and refresh.</string>
     <string name="xt_section_tool">Tool</string>
     <string name="xt_row_folder">Folder</string>
     <string name="xt_row_writes_to">Writes to</string>

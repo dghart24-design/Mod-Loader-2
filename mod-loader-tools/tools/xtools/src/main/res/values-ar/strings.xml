@@ -2,6 +2,7 @@
 <resources>
     <string name="xt_subtitle">Nemesis · محرك السلوك</string>
     <string name="xt_action_run">تشغيل Nemesis</string>
+    <string name="xt_action_unpack_refresh">فك الضغط والتحديث</string>
     <string name="xt_action_desktop">سطح المكتب</string>
     <string name="xt_action_logs">عرض السجل</string>
     <string name="xt_source_ml2">محددة من MOD Loader 2</string>
@@ -25,7 +26,7 @@
     <string name="xt_row_source">المصدر</string>
     <string name="xt_row_game_folder">مجلد اللعبة</string>
     <string name="xt_not_found">غير موجود</string>
-    <string name="xt_game_folder_support">يوفّر MOD Loader 2 هذا المجلد. بدّل اللعبة هناك ثم أعد فتح X-Tools.</string>
+    <string name="xt_game_folder_support">يوفّر MOD Loader 2 هذا المجلد. بعد تغييره هناك، اضغط على «فك الضغط والتحديث».</string>
     <string name="xt_section_tool">الأداة</string>
     <string name="xt_row_folder">المجلد</string>
     <string name="xt_row_writes_to">يكتب في</string>

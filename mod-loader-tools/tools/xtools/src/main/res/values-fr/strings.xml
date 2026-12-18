@@ -2,6 +2,7 @@
 <resources>
     <string name="xt_subtitle">Nemesis · moteur de comportement</string>
     <string name="xt_action_run">Lancer Nemesis</string>
+    <string name="xt_action_unpack_refresh">Décompresser et actualiser</string>
     <string name="xt_action_desktop">Bureau</string>
     <string name="xt_action_logs">Voir le journal</string>
     <string name="xt_source_ml2">Défini par MOD Loader 2</string>
@@ -25,7 +26,7 @@
     <string name="xt_row_source">Source</string>
     <string name="xt_row_game_folder">Dossier du jeu</string>
     <string name="xt_not_found">Introuvable</string>
-    <string name="xt_game_folder_support">MOD Loader 2 fournit ce dossier. Changez de jeu là-bas, puis rouvrez X-Tools.</string>
+    <string name="xt_game_folder_support">MOD Loader 2 fournit ce dossier. Après l’avoir changé là-bas, touchez « Décompresser et actualiser ».</string>
     <string name="xt_section_tool">Outil</string>
     <string name="xt_row_folder">Dossier</string>
     <string name="xt_row_writes_to">Écrit dans</string>

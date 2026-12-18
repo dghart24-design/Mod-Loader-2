@@ -307,6 +307,7 @@
     <!-- X-Tools tab -->
     <string name="xt_subtitle">Nemesis · движок поведения</string>
     <string name="xt_action_run">Запустить Nemesis</string>
+    <string name="xt_action_unpack_refresh">Распаковать и обновить</string>
     <string name="xt_action_desktop">Рабочий стол</string>
     <string name="xt_action_logs">Журнал</string>
     <string name="xt_source_ml2">Задан MOD Loader 2</string>
@@ -330,7 +331,7 @@
     <string name="xt_row_source">Источник</string>
     <string name="xt_row_game_folder">Папка игры</string>
     <string name="xt_not_found">Не найдена</string>
-    <string name="xt_game_folder_support">Эту папку задаёт MOD Loader 2. Смените игру там и снова откройте X-Tools.</string>
+    <string name="xt_game_folder_support">Эту папку задаёт MOD Loader 2. Изменив её там, нажмите «Распаковать и обновить».</string>
     <string name="xt_section_tool">Инструмент</string>
     <string name="xt_row_folder">Папка</string>
     <string name="xt_row_writes_to">Пишет в</string>
