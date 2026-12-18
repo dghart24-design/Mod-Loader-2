@@ -137,10 +137,10 @@ fun ToolsScreen(
                 EngineInstaller.installRootfs(activity) { percent ->
                     installPercent = percent
                 }
-                installPercent = null
                 say("Engine files installed")
             }
             finally {
+                installPercent = null
                 activity.window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
             }
         }
@@ -179,6 +179,23 @@ fun ToolsScreen(
             }
             finally {
                 busy = false
+            }
+        }
+    }
+
+    /** Unpacks the engine without launching anything, then looks for the files again. */
+    fun unpackAndRefresh() {
+        scope.launch {
+            busy = true
+            try {
+                if (ensureEngine() == null) say("Could not create the engine container")
+            }
+            catch (t: Throwable) {
+                say("Could not unpack the engine: ${t.message}")
+            }
+            finally {
+                busy = false
+                detect()
             }
         }
     }
@@ -342,6 +359,11 @@ fun ToolsScreen(
             enabled = nemesis != null && !busy
         ),
         secondaryActions = listOf(
+            SuiteBarAction(
+                label = stringResource(R.string.xt_action_unpack_refresh),
+                onClick = { unpackAndRefresh() },
+                enabled = !busy
+            ),
             SuiteBarAction(label = stringResource(R.string.xt_action_desktop), onClick = { openDesktop() }, enabled = !busy),
             SuiteBarAction(label = stringResource(R.string.xt_action_logs), onClick = { logOpen = true })
         ),
@@ -466,54 +488,38 @@ fun ToolsScreen(
                 title = stringResource(R.string.xt_delete_title),
                 body = stringResource(R.string.xt_delete_body, formatBytes(context, engineBytes)),
                 confirmLabel = stringResource(R.string.xt_delete),
+                dismissLabel = stringResource(R.string.xt_cancel),
                 onConfirm = {
                     deleteOpen = false
                     deleteEngine()
                 },
-                onDismiss = { deleteOpen = false },
-                dismissLabel = stringResource(R.string.xt_cancel),
-                destructive = true
+                onDismiss = { deleteOpen = false }
             )
         }
 
         if (logOpen) {
             SuiteLogDialog(
                 title = stringResource(R.string.xt_log),
-                log = log.joinToString("\n"),
+                lines = log,
                 closeLabel = stringResource(R.string.xt_close),
-                onDismiss = { logOpen = false }
+                onClose = { logOpen = false }
             )
         }
     }
 }
 
-/**
- * Keeps the same lines on disk, so a failure can be read over adb when the
- * phone itself cannot show it.
- */
+private fun hasStorageAccess(context: Context): Boolean =
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) Environment.isExternalStorageManager()
+    else context.checkSelfPermission(android.Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
+
 private fun appendToFile(context: Context, line: String) {
     runCatching {
-        val file = File(context.filesDir, "last-log.txt")
-        if (file.length() > 256 * 1024) file.delete()
-        file.appendText(line + "\n")
+        File(context.filesDir, "xtools.log").appendText(line + "\n")
     }
 }
 
-private fun hasStorageAccess(context: Context): Boolean =
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-        Environment.isExternalStorageManager()
-    } else {
-        context.checkSelfPermission(android.Manifest.permission.WRITE_EXTERNAL_STORAGE) ==
-            PackageManager.PERMISSION_GRANTED
+private fun formatBytes(context: Context, bytes: Long): String =
+    when {
+        bytes <= 0L -> context.getString(R.string.xt_nothing_unpacked)
+        else -> String.format(Locale.getDefault(), "%.1f GB", bytes / 1_073_741_824.0)
     }
-
-/** Sizes as the storage settings would show them, not as raw bytes. */
-private fun formatBytes(context: Context, bytes: Long): String {
-    if (bytes <= 0L) return context.getString(R.string.xt_nothing_unpacked)
-    val mb = bytes / (1024.0 * 1024.0)
-    return if (mb >= 1024.0) {
-        String.format(Locale.ENGLISH, "%.2f GB", mb / 1024.0)
-    } else {
-        String.format(Locale.ENGLISH, "%.0f MB", mb)
-    }
-}
