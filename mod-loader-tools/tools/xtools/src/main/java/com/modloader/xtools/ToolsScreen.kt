@@ -50,6 +50,7 @@ import com.skyrimsuite.ui.SuiteSettingsSheet
 import com.skyrimsuite.ui.SuiteToggleRow
 import com.winlator.container.Container
 import com.winlator.core.FileUtils
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -191,6 +192,9 @@ fun ToolsScreen(
             busy = true
             try {
                 if (ensureEngine() == null) say("Could not create the engine container")
+            }
+            catch (e: CancellationException) {
+                throw e
             }
             catch (t: Throwable) {
                 say("Could not unpack the engine: ${t.message}")

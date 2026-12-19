@@ -19,7 +19,7 @@ android {
         // newer target behaviour.
         targetSdk = 28
         versionCode = 7
-        versionName = "0.1.6"
+        versionName = "0.1.6-unpack"
         ndk {
             abiFilters += listOf("arm64-v8a")
         }
@@ -61,7 +61,26 @@ android {
         }
     }
 
+    // Optional stable key from keystore.properties (CI writes it from secrets).
+    // Without one, every machine signs debug builds with its own throwaway key
+    // and a new build cannot be installed over the last one.
+    signingConfigs {
+        val props = rootProject.file("keystore.properties")
+        if (props.isFile) {
+            create("stable") {
+                val values = Properties().apply { props.inputStream().use { load(it) } }
+                storeFile = rootProject.file(values.getProperty("storeFile"))
+                storePassword = values.getProperty("storePassword")
+                keyAlias = values.getProperty("keyAlias")
+                keyPassword = values.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
+        getByName("debug") {
+            signingConfigs.findByName("stable")?.let { signingConfig = it }
+        }
         release {
             isMinifyEnabled = false
             proguardFiles(

@@ -26,7 +26,6 @@
     <string name="xt_row_source">Origen</string>
     <string name="xt_row_game_folder">Carpeta del juego</string>
     <string name="xt_not_found">No encontrada</string>
-    <string name="xt_game_folder_support">MOD Loader 2 proporciona esta carpeta. Si la cambias allí, toca «Descomprimir y actualizar».</string>
     <string name="xt_section_tool">Herramienta</string>
     <string name="xt_row_folder">Carpeta</string>
     <string name="xt_row_writes_to">Escribe en</string>

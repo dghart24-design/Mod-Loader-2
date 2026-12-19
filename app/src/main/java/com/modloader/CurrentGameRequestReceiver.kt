@@ -55,7 +55,8 @@ class CurrentGameRequestReceiver : BroadcastReceiver() {
             dataPath = json.optString("dataPath"),
             portPath = json.optString("portPath"),
             pluginsFolderPath = json.optString("pluginsFolderPath"),
-            updatedAtMillis = json.optLong("updatedAtMillis", 0L)
+            updatedAtMillis = json.optLong("updatedAtMillis", 0L),
+            stagingRootPath = json.optString("stagingRootPath")
         )
     }.getOrNull()
 }

@@ -26,7 +26,6 @@
     <string name="xt_row_source">Quelle</string>
     <string name="xt_row_game_folder">Spielordner</string>
     <string name="xt_not_found">Nicht gefunden</string>
-    <string name="xt_game_folder_support">MOD Loader 2 liefert diesen Ordner. Nach einer Änderung dort auf „Entpacken und aktualisieren“ tippen.</string>
     <string name="xt_section_tool">Werkzeug</string>
     <string name="xt_row_folder">Ordner</string>
     <string name="xt_row_writes_to">Schreibt nach</string>

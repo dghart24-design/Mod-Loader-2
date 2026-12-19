@@ -26,7 +26,6 @@
     <string name="xt_row_source">取得元</string>
     <string name="xt_row_game_folder">ゲームフォルダ</string>
     <string name="xt_not_found">見つかりません</string>
-    <string name="xt_game_folder_support">このフォルダーは MOD Loader 2 が指定します。そちらで変更した後、「展開して更新」をタップしてください。</string>
     <string name="xt_section_tool">ツール</string>
     <string name="xt_row_folder">フォルダ</string>
     <string name="xt_row_writes_to">書き込み先</string>

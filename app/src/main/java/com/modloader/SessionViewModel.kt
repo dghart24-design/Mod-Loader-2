@@ -279,7 +279,8 @@ internal class SessionViewModel @JvmOverloads constructor(
                 File(root, "port"),
                 selectedGameId
             ).absolutePath,
-            updatedAtMillis = System.currentTimeMillis()
+            updatedAtMillis = System.currentTimeMillis(),
+            stagingRootPath = stagingFolderPreferences.getStagingRootPath().orEmpty()
         )
         val signature = manifest.signature()
         if (signature == lastPublishedManifestSignature) return

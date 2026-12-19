@@ -54,6 +54,7 @@ cannot write, it leaves the previous manifest in place.
   "dataPath": "/storage/emulated/0/Games/Oblivion/Data",
   "portPath": "/storage/emulated/0/Games/Oblivion/port",
   "pluginsFolderPath": "/storage/emulated/0/Games/Oblivion/port/save/AppData/Local/Oblivion",
+  "stagingRootPath": "/storage/emulated/0/ModLoader2",
   "loaderPackage": "com.modloader"
 }
 ```
@@ -68,6 +69,7 @@ cannot write, it leaves the previous manifest in place.
 | `dataPath` | Detected `Data` folder inside the game root. |
 | `portPath` | `<gameRoot>/port`, the Android port folder, if it exists. |
 | `pluginsFolderPath` | Where the port reads `Plugins.txt` (and `loadorder.txt` for Skyrim). |
+| `stagingRootPath` | ML2's data folder (`profiles/`, `state/`), or empty while ML2 uses app-private storage. Optional; older manifests omit it. |
 | `loaderPackage` | Always `com.modloader`; lets a companion confirm the writer. |
 
 ### Reading rules

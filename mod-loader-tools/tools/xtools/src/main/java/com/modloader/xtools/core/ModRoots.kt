@@ -15,8 +15,13 @@ object ModRoots {
     val shared: File = File("/storage/emulated/0")
     val defaultModLoader: File = File(shared, "ModLoader2")
 
+    /**
+     * The folder holding MOD Loader 2's profiles and state: the one set in the
+     * advanced settings, else the staging folder MOD Loader 2 published, else
+     * the default name.
+     */
     fun modLoader(context: Context): File =
-        AppSettings.modLoaderRoot(context) ?: defaultModLoader
+        AppSettings.modLoaderRoot(context) ?: publishedStagingRoot() ?: defaultModLoader
 
     /** Every mod folder in every MOD Loader 2 profile. */
     fun mods(context: Context): List<File> {
@@ -64,16 +69,26 @@ object ModRoots {
         return null
     }
 
-    /** Game folder from `.modloader2/current-game.json`, if it names Skyrim LE. */
-    private fun publishedGameRoot(): File? = runCatching {
-        val json = JSONObject(File(shared, ".modloader2/current-game.json").readText())
-        if (json.optInt("schemaVersion") != 1 ||
-            json.optString("loaderPackage") != "com.modloader" ||
-            json.optString("gameId") != "skyrim_le"
-        ) return null
-        val path = json.optString("gameRootPath")
-        if (path.isEmpty()) null else File(path).takeIf { it.isDirectory }
+    /** `.modloader2/current-game.json`, when MOD Loader 2 wrote a version this app understands. */
+    private fun publishedManifest(): JSONObject? = runCatching {
+        JSONObject(File(shared, ".modloader2/current-game.json").readText()).takeIf {
+            it.optInt("schemaVersion") == 1 && it.optString("loaderPackage") == "com.modloader"
+        }
     }.getOrNull()
+
+    /** Game folder from the manifest, if it names Skyrim LE and still exists. */
+    private fun publishedGameRoot(): File? {
+        val json = publishedManifest() ?: return null
+        if (json.optString("gameId") != "skyrim_le") return null
+        return existingDir(json.optString("gameRootPath"))
+    }
+
+    /** MOD Loader 2's staging folder from the manifest, if it set one and it still exists. */
+    private fun publishedStagingRoot(): File? =
+        existingDir(publishedManifest()?.optString("stagingRootPath").orEmpty())
+
+    private fun existingDir(path: String): File? =
+        path.takeIf { it.isNotBlank() }?.let(::File)?.takeIf { it.isDirectory }
 
     private fun readActiveProfileId(stateDir: File): String? {
         val file = File(stateDir, "app_setup.json")

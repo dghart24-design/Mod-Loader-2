@@ -12,14 +12,18 @@ class CurrentGameManifestTest {
     @get:Rule
     val temporaryFolder = TemporaryFolder()
 
-    private fun manifest(gameId: String = "oblivion") = CurrentGameManifest(
+    private fun manifest(
+        gameId: String = "oblivion",
+        stagingRootPath: String = ""
+    ) = CurrentGameManifest(
         gameId = gameId,
         gameDisplayName = "Oblivion",
         gameRootPath = "/games/Oblivion",
         dataPath = "/games/Oblivion/Data",
         portPath = "/games/Oblivion/port",
         pluginsFolderPath = "/games/Oblivion/port/save/AppData/Local/Oblivion",
-        updatedAtMillis = 1234L
+        updatedAtMillis = 1234L,
+        stagingRootPath = stagingRootPath
     )
 
     @Test
@@ -53,6 +57,24 @@ class CurrentGameManifestTest {
         assertEquals("oblivion", JSONObject(file.readText()).getString("gameId"))
         // The temporary file must not be left behind.
         assertEquals(false, file.resolveSibling("current-game.json.tmp").exists())
+    }
+
+    @Test
+    fun `publishes the staging folder and keeps it empty when unset`() {
+        assertEquals("", JSONObject(manifest().toJson()).getString("stagingRootPath"))
+        assertEquals(
+            "/storage/emulated/0/ML2",
+            JSONObject(manifest(stagingRootPath = "/storage/emulated/0/ML2").toJson())
+                .getString("stagingRootPath")
+        )
+    }
+
+    @Test
+    fun `signature changes when the staging folder changes`() {
+        assertTrue(
+            manifest().signature() !=
+                manifest(stagingRootPath = "/storage/emulated/0/ML2").signature()
+        )
     }
 
     @Test

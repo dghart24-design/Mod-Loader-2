@@ -331,7 +331,6 @@
     <string name="xt_row_source">Origem</string>
     <string name="xt_row_game_folder">Pasta do jogo</string>
     <string name="xt_not_found">Não encontrada</string>
-    <string name="xt_game_folder_support">O MOD Loader 2 fornece esta pasta. Depois de alterá-la lá, toque em “Descompactar e atualizar”.</string>
     <string name="xt_section_tool">Ferramenta</string>
     <string name="xt_row_folder">Pasta</string>
     <string name="xt_row_writes_to">Escreve em</string>

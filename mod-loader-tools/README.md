@@ -18,7 +18,9 @@ combined entry point. It shares the Material You design system vendored at
 
 The tools read the game and folder from Mod Loader 2 through its
 `.modloader2/current-game.json` manifest and its `CURRENT_GAME` broadcast, or
-fall back to their own folder picker.
+fall back to their own folder picker. X-Tools also reads the manifest's
+`stagingRootPath` to find the mods and profiles Mod Loader 2 keeps in the
+folder you chose for its data.
 
 ## Build
 

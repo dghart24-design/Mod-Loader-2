@@ -18,7 +18,12 @@ data class CurrentGameManifest(
     val dataPath: String,
     val portPath: String,
     val pluginsFolderPath: String,
-    val updatedAtMillis: Long
+    val updatedAtMillis: Long,
+    /**
+     * The user-chosen ML2 data folder (mod libraries, profiles, state), or empty
+     * while ML2 still uses its app-private storage. Additive: schema stays 1.
+     */
+    val stagingRootPath: String = ""
 ) {
     fun toJson(): String = JSONObject().apply {
         put("schemaVersion", SCHEMA_VERSION)
@@ -29,11 +34,12 @@ data class CurrentGameManifest(
         put("dataPath", dataPath)
         put("portPath", portPath)
         put("pluginsFolderPath", pluginsFolderPath)
+        put("stagingRootPath", stagingRootPath)
         put("loaderPackage", LOADER_PACKAGE)
     }.toString(2)
 
     /** Cheap identity used to skip rewriting an unchanged manifest. */
-    fun signature(): String = "$gameId|$gameRootPath|$dataPath"
+    fun signature(): String = "$gameId|$gameRootPath|$dataPath|$stagingRootPath"
 
     companion object {
         const val SCHEMA_VERSION = 1

@@ -5,14 +5,28 @@ on:
     branches:
       - main
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   test:
     name: Unit tests and debug build
     runs-on: ubuntu-24.04
+
+    env:
+      # Optional repository secrets. With them, Mod Loader Tools is signed with
+      # a stable key, so a new build installs over the previous one, and a
+      # release APK is built too. See docs/fork-builds.md.
+      KEYSTORE_B64: ${{ secrets.KEYSTORE_BASE64 }}
+      KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+      KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+      KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
 
     steps:
       - name: Checkout
@@ -38,27 +52,64 @@ jobs:
           chmod +x gradlew
           chmod +x mod-loader-tools/gradlew
 
+      - name: Prepare stable signing key
+        if: env.KEYSTORE_B64 != ''
+        run: |
+          echo "$KEYSTORE_B64" | base64 -d > mod-loader-tools/ci-signing.jks
+          {
+            echo "storeFile=ci-signing.jks"
+            echo "storePassword=$KEYSTORE_PASSWORD"
+            echo "keyAlias=$KEY_ALIAS"
+            echo "keyPassword=$KEY_PASSWORD"
+          } > mod-loader-tools/keystore.properties
+
+      - name: Warn about the throwaway debug key
+        if: env.KEYSTORE_B64 == ''
+        run: |
+          echo "::warning::No KEYSTORE_BASE64 secret. This debug APK is signed with a key made for this run only, so it cannot be installed over a build from another run. See docs/fork-builds.md."
+
       - name: Build Mod Loader 2 debug APK
         run: ./gradlew :app:assembleDebug
 
       - name: Build Mod Loader Tools debug APK
-        run: |
-          cd mod-loader-tools
-          ./gradlew :app:assembleDebug
+        working-directory: mod-loader-tools
+        run: ./gradlew :app:assembleDebug
+
+      - name: Build Mod Loader Tools release APK
+        if: env.KEYSTORE_B64 != ''
+        working-directory: mod-loader-tools
+        run: ./gradlew :app:assembleRelease
 
       - name: Upload Mod Loader 2 debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: modloader2-debug-apk
+          name: modloader2-debug-apk-${{ github.run_number }}
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
 
       - name: Upload Mod Loader Tools debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: modloadertools-debug-apk
+          name: modloadertools-debug-apk-${{ github.run_number }}
           path: mod-loader-tools/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
+
+      - name: Upload Mod Loader Tools release APK
+        if: env.KEYSTORE_B64 != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: modloadertools-release-apk-${{ github.run_number }}
+          path: mod-loader-tools/app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+
+      # Tests and lint run after the uploads, so a failure here still leaves
+      # the APKs to download.
+      - name: Run Mod Loader 2 companion tests
+        run: ./gradlew :app:testDebugUnitTest --tests 'com.modloader.engine.companion.*'
+
+      - name: Run Mod Loader Tools unit tests
+        working-directory: mod-loader-tools
+        run: ./gradlew :tools:body:testDebugUnitTest :tools:xtools:testDebugUnitTest
 
       - name: Run Android lint (Mod Loader 2)
         run: ./gradlew :app:lintDebug
